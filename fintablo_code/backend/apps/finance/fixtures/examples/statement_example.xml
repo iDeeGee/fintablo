@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<statement>
+  <operations>
+    <operation>
+      <operation_date>2026-12-01</operation_date>
+      <amount>120000.00</amount>
+      <direction>INCOME</direction>
+      <purpose>Поступление за солод по счету 55</purpose>
+      <counterparty_name>ООО «Регион Торг»</counterparty_name>
+      <counterparty_inn>7712345033</counterparty_inn>
+      <bank_operation_id>XML-2001</bank_operation_id>
+    </operation>
+    <operation>
+      <operation_date>2026-12-02</operation_date>
+      <amount>45000.00</amount>
+      <direction>EXPENSE</direction>
+      <purpose>Оплата упаковки: бутылки</purpose>
+      <counterparty_name>ООО «Упаковка Плюс»</counterparty_name>
+      <counterparty_inn>7702234022</counterparty_inn>
+      <bank_operation_id>XML-2002</bank_operation_id>
+    </operation>
+  </operations>
+</statement>
