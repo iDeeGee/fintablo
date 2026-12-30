@@ -29,8 +29,6 @@ def create_backup(user=None, backup_type="DATABASE"):
     try:
         stamp = timezone.now().strftime("%Y%m%d-%H%M%S")
         files = []
-        # Дамп данных Django (работает и на SQLite, и на PostgreSQL; для прод-PostgreSQL
-        # дополнительно рекомендован pg_dump — см. DEPLOYMENT.md, манифест фиксирует состав).
         dump_name = f"fintablo-data-{stamp}.json"
         dump_path = backup_dir / dump_name
         with dump_path.open("w", encoding="utf-8") as fh:

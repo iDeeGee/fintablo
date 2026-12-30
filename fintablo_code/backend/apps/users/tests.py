@@ -42,8 +42,6 @@ class AuthFlowTests(TestCase):
             format="json", HTTP_X_CSRFTOKEN=token,
         )
         self.assertEqual(login_response.status_code, 200, login_response.content)
-        # После login Django ротирует CSRF-токен: браузер прочитает новую cookie,
-        # тест берёт актуальное значение из cookies клиента.
         fresh_token = client.cookies["csrftoken"].value
         logout_response = client.post("/api/auth/logout/", {}, format="json", HTTP_X_CSRFTOKEN=fresh_token)
         self.assertEqual(logout_response.status_code, 200, logout_response.content)

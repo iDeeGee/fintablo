@@ -154,8 +154,6 @@ class BankAccountViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         require_any_perm(self.request, ["users.manage", "transactions.create"])
-        # Счёт с историей операций/выписок нельзя удалять физически (FK PROTECT): это исказило бы
-        # финансовые остатки и аудит. Такой счёт следует деактивировать (is_active=false).
         related = []
         if instance.transactions.exists():
             related.append(f"операций: {instance.transactions.count()}")

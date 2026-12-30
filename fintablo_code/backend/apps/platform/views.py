@@ -42,8 +42,6 @@ from .services import create_archive, create_backup
 
 
 def authenticate_api_key(request):
-    """API-ключ подключения 1С (хеш в БД) или демо-ключ окружения для локальной проверки.
-    Возвращает (connection_or_None, ok). ok=False — ключ отсутствует/неверен."""
     raw = (request.headers.get("X-API-Key") or request.META.get("HTTP_X_API_KEY") or "").strip()
     if not raw:
         return None, False
@@ -434,11 +432,6 @@ class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["post"], url_path="clear")
     def clear(self, request):
-        """Очистка журнала аудита: полностью, за последние N дней или за произвольный период.
-
-        Доступно только с правом system.settings.manage (роль ADMIN). После очистки в журнал
-        пишется одна запись о самой очистке, поэтому полностью пустым он не остаётся.
-        """
         require_perm(request, "system.settings.manage")
         from apps.users.models import AuditLog
 

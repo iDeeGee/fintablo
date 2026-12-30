@@ -1,13 +1,3 @@
-"""Первичное наполнение системы и создание администратора по умолчанию.
-
-Команда идемпотентна по факту наличия сгенерированных операций (source external_id seed-*):
-повторный запуск сообщает, что наполнение уже выполнено, и не создаёт дубликаты.
-
-Администратор: логин ADMIN_USERNAME (по умолчанию admin). Пароль — ADMIN_PASSWORD из
-окружения; если не задан, применяется начальный пароль admin12345 с предупреждением
-о немедленной смене. Демо-пользователи ролей: ceo/cfo/coo/analyst с паролями
-<логин>12345 — только для первичной проверки, в боевой эксплуатации сменить.
-"""
 import hashlib
 import random
 from datetime import date, datetime, timedelta
@@ -297,12 +287,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.NOTICE(f"Подключение 1С создано. API-ключ (один раз): {raw}"))
 
     def _budgets(self, legal, categories, cfo, ceo):
-        """Бюджеты за полные 2025 и 2026 годы (помесячно, версия 1).
-
-        Прошедшие месяцы утверждаются генеральным директором, текущий и будущие остаются
-        в статусе проекта (DRAFT). Суммы плана — базовые величины с сезонным коэффициентом месяца.
-        Идемпотентно: существующие бюджеты и статьи не дублируются и не перезаписываются.
-        """
         today = date.today()
         planned = {
             "INC-KVAS": Decimal("3200000"), "INC-DRINKS": Decimal("1400000"), "INC-MALT": Decimal("900000"),
@@ -358,10 +342,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("Не найдены демо-пользователи/статьи для дозаполнения бюджетов."))
 
     def _synthetic_imports(self, user):
-        """Синтетические (демонстрационные) записи журнала импортов: успешные и с ошибками.
-
-        Помечены именами файлов synthetic_*; создаются идемпотентно по контрольной сумме.
-        """
         account = BankAccount.objects.filter(account_number="40702810400000000001").first()
         if account is None:
             account = BankAccount.objects.order_by("id").first()
@@ -395,12 +375,6 @@ class Command(BaseCommand):
             )
 
     def _historical_operations(self):
-        """Операции за 2025 год и месяцы 2026 года до последних трёх месяцев (их создаёт _operations).
-
-        Идемпотентно по месяцам: месяц с уже существующими seed-операциями пропускается.
-        Входящие остатки задаются на 31.12.2024, исходящие снимки каждого месяца пересчитываются
-        от них по всем операциям — так остатки непрерывны на всём отрезке 2025–2026.
-        """
         from django.db.models import Case, F, Sum, Value, When
 
         today = date.today()
@@ -573,10 +547,6 @@ class Command(BaseCommand):
             month_start = next_month
 
     def _diversify_seed_sources(self):
-        """Разные источники seed-операций: выписка банка, 1С и ручной ввод (детерминированно, идемпотентно).
-
-        Внутренние переводы не трогаем — у них источник остаётся банковским.
-        """
         txs = (
             FinancialTransaction.objects.filter(
                 sources__external_object_type="SeedTransaction",

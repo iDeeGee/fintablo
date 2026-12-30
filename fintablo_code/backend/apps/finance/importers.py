@@ -1,10 +1,3 @@
-"""Адаптеры банковских выписок: XML, CSV, HTML, XLSX -> единая структура строки.
-
-Каждая строка результата: operation_date (date), amount (Decimal, положительная),
-direction (INCOME/EXPENSE), purpose, counterparty_name, counterparty_inn,
-bank_operation_id, currency_code, payer_details, recipient_details, raw_data.
-Ошибки строк не отбрасывают весь файл: возвращаются построчно с номером строки.
-"""
 import csv
 import io
 import re

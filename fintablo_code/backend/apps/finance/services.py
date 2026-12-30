@@ -1,6 +1,3 @@
-"""Сервисы финансового ядра: дедупликация, классификация, распределения,
-валютные оценки, остатки, внутренние переводы, план/факт.
-Бизнес-инварианты ТЗ проверяются здесь транзакционно (не CHECK-ограничениями)."""
 import hashlib
 from datetime import timedelta
 from decimal import Decimal
@@ -147,8 +144,6 @@ def _set_classification(tx, method, status, rule=None, user=None, comment="", re
 
 @transaction.atomic
 def apply_allocations(tx, allocations, user=None, reason="", method="MANUAL", rule=None, comment="", request=None):
-    """Атомарно заменяет распределения операции (вариант Б). Контроль: сумма <= суммы
-    операции (полная = равна), тип статьи соответствует направлению, без внутренних переводов."""
     locked = FinancialTransaction.objects.select_for_update().get(pk=tx.pk)
     if locked.is_internal_transfer:
         raise ValueError("Внутренние переводы не распределяются по статьям доходов/расходов")
@@ -271,8 +266,6 @@ def rule_matches(rule, tx):
 
 
 def try_auto_classify(tx, user=None, reason="Автоматическая классификация при получении операции"):
-    """Применяет лучшее правило. Ручное подтверждение не перезаписывается.
-    При равенстве приоритетов разных статей — PENDING без назначения статьи."""
     if tx.is_internal_transfer or tx.status != FinancialTransaction.Status.ACTIVE:
         return None
     if not auto_classification_enabled():
@@ -314,8 +307,6 @@ def try_auto_classify(tx, user=None, reason="Автоматическая кла
 
 
 def detect_internal_transfer_for(tx):
-    """Ищет парную операцию по своему счёту: противоположное направление, сумма равна,
-    дата совпадает или в пределах 1 дня, другой счёт, ещё не связанная парой."""
     if tx.is_internal_transfer or tx.status != FinancialTransaction.Status.ACTIVE:
         return None
     opposite = (
@@ -344,8 +335,6 @@ def detect_internal_transfer_for(tx):
         outgoing_transaction=outgoing, incoming_transaction=incoming, matching_status="AUTO"
     )
     FinancialTransaction.objects.filter(pk__in=[outgoing.pk, incoming.pk]).update(is_internal_transfer=True)
-    # Снять ошибочные обычные распределения/оценки доходов-расходов не требуется:
-    # аналитика исключает is_internal_transfer. Классификацию помечаем TRANSFER-состоянием.
     for item in (outgoing, incoming):
         TransactionClassification.objects.update_or_create(
             transaction_id=item.pk,
@@ -359,8 +348,6 @@ def detect_internal_transfer_for(tx):
 
 
 def calculated_balance(bank_account, on_date=None):
-    """Расчётный остаток: последний снимок (любой источник) + движение после него;
-    без снимков — сумма всех активных операций."""
     from django.db.models import Sum
 
     qs = FinancialTransaction.objects.filter(bank_account=bank_account, status=FinancialTransaction.Status.ACTIVE)
@@ -391,8 +378,6 @@ def latest_snapshot(bank_account, source=None, on_date=None):
 
 
 def amount_in_rub(tx, allocation_amount=None):
-    """Сумма операции (или её части) в RUB по зафиксированной оценке; при отсутствии
-    оценки пробует создать её по ближайшему предшествующему курсу."""
     valuation = latest_valuation(tx)
     if valuation is None:
         valuation = ensure_valuation(tx)

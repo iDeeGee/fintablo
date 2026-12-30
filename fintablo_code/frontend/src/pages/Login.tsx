@@ -14,8 +14,6 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => Promise<void> 
     setError("");
     setBusy(true);
     try {
-      // Сначала получаем CSRF-cookie недоступным GET-запросом страницы нельзя:
-      // Django выставит csrftoken при любом ответе с сессионным middleware после первого запроса.
       const data = await api.post<{ totp_required: boolean }>("/api/auth/login/", { username, password });
       if (data.totp_required) {
         setTotpRequired(true);

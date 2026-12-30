@@ -1,9 +1,3 @@
-"""Настройки проекта «Финансовое табло».
-
-Безопасность: SECRET_KEY и пароль PostgreSQL задаются только через окружение.
-Для локальной проверки без Docker (SQLite) достаточно запустить проект без
-переменных POSTGRES_* — см. fintablo_doc/DEPLOYMENT.md.
-"""
 import os
 from pathlib import Path
 
@@ -119,12 +113,8 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SAMESITE = "Lax"
 SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "0") == "1"
 
-# Ключ шифрования секретов TOTP (Fernet). Если не задан — выводится из SECRET_KEY
-# (допустимо только для локальной проверки; на VM задаётся через .env).
 TOTP_ENCRYPTION_KEY = os.environ.get("TOTP_ENCRYPTION_KEY", "")
 
-# Демо-ключ mock-интеграции 1С для локальной проверки; на VM задаётся в .env,
-# основной механизм — ключи подключений из БД (IntegrationConnection).
 ONEC_DEMO_API_KEY = os.environ.get("ONEC_API_KEY", "fintablo-1c-demo-key")
 
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")

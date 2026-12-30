@@ -41,13 +41,9 @@ class BankAccountSerializer(serializers.ModelSerializer):
             if self.instance is None:
                 raise serializers.ValidationError({"bank": "Укажите банк: выберите из справочника или введите наименование банка"})
         if self.instance is None and not attrs.get("legal_entity"):
-            # Подставляем единственное активное юридическое лицо (как perform_create во view),
-            # чтобы форма могла не передавать legal_entity вовсе.
             legal = LegalEntity.objects.filter(is_active=True).order_by("id").first()
             if legal is not None:
                 attrs["legal_entity"] = legal
-        # Уникальность (legal_entity, account_number) проверяем вручную: стандартный
-        # UniqueTogetherValidator отвергает запрос без legal_entity как «обязательное поле».
         legal_entity = attrs.get("legal_entity") or (self.instance.legal_entity if self.instance else None)
         account_number = attrs.get("account_number") or (self.instance.account_number if self.instance else None)
         if legal_entity is not None and account_number:
