@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily CBR exchange rates update
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+Unit=fintablo-rates.service
+
+[Install]
+WantedBy=timers.target

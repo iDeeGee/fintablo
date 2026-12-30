@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fintablo}
+      POSTGRES_USER: ${POSTGRES_USER:-fintablo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fintablo} -d ${POSTGRES_DB:-fintablo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fintablo}
+      POSTGRES_USER: ${POSTGRES_USER:-fintablo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      MEDIA_ROOT: /app/media
+      BACKUP_DIR: /app/backups
+    volumes:
+      - media:/app/media
+      - backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 120"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "9393:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  media:
+  backups:

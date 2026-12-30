@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Fintablo archive
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+Unit=fintablo-archive.service
+
+[Install]
+WantedBy=timers.target

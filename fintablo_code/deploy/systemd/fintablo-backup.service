@@ -1,0 +1,8 @@
+[Unit]
+Description=Fintablo backup
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/adming/fintablo/fintablo_deploy/fintablo_code
+ExecStart=/usr/bin/docker compose exec -T backend python manage.py backup_database

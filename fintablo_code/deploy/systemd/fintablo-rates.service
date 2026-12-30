@@ -1,0 +1,8 @@
+[Unit]
+Description=Fintablo exchange rates update (CBR)
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/adming/fintablo/fintablo_deploy/fintablo_code
+ExecStart=/usr/bin/docker compose exec -T backend python manage.py update_exchange_rates
